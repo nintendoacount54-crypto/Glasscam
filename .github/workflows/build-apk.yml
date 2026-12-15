@@ -1,0 +1,45 @@
+name: Build GlassCam APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          if ls *.zip 1> /dev/null 2>&1; then
+            unzip -o "*.zip"
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle 8.5
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Rename APK to GlassCam.apk
+        run: |
+          mkdir -p output
+          cp app/build/outputs/apk/debug/app-debug.apk output/GlassCam.apk
+
+      - name: Upload GlassCam.apk Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GlassCam-APK
+          path: output/GlassCam.apk
